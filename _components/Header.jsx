@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState, useRef } from "react";
 import { usePathname } from "next/navigation";
-import AboutLink from "./AboutLink";
+import AboutLink, { SectionLink } from "./AboutLink";
 import Logo from "./Logo";
 import ThemeToggle from "./ThemeToggle";
 import { AnimatePresence, motion } from "motion/react";
@@ -13,6 +13,9 @@ const navItems = (className) => [
   <AboutLink key="about" className={className}>
     about
   </AboutLink>,
+  <SectionLink key="experience" id="experience" className={className}>
+    experience
+  </SectionLink>,
   <Link key="portfolio" href="/portfolio" className={className}>
     portfolio
   </Link>,
@@ -81,7 +84,7 @@ export default function Header() {
         ref={headerRef}
         className={[
           "fixed inset-x-0 top-0 z-100 flex flex-col w-full",
-          "rounded-b-[30px] md:rounded-b-[40px] border-2 border-t-0 border-(--pal-heading)/80 day:border-[#1f3a1b] bg-(--pal-surface)/60 day:bg-(--pal-surface)/80 backdrop-blur-md backdrop-saturate-150",
+          "rounded-b-[30px] md:rounded-b-[40px] site-header border-2 border-t-0 border-(--pal-heading)/80 bg-(--pal-surface)/60 day:bg-(--pal-surface)/80 backdrop-blur-md backdrop-saturate-150",
         ].join(" ")}
       >
         {/* tall enough for the logo's flip: halfway round it stands on end
@@ -93,7 +96,7 @@ export default function Header() {
               from the rotated logo and always falls below it. */}
           <Link
             href="/"
-            className="group block filter-[drop-shadow(1px_2px_2px_rgba(0,0,0,0.8))] day:filter-none"
+            className="header-ink group block filter-[drop-shadow(1px_2px_2px_rgba(0,0,0,0.8))]"
           >
             <Logo className="w-[50px] h-[26px] md:w-[62px] md:h-[32px] transition-transform duration-500 ease-in-out group-hover:rotate-180 group-hover:brightness-120" />
           </Link>
@@ -122,12 +125,14 @@ export default function Header() {
               aria-label={menuOpen ? "Close menu" : "Open menu"}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
-              className="md:hidden p-2 text-(--pal-title) filter-[drop-shadow(1px_2px_2px_rgba(0,0,0,0.8))] day:filter-none cursor-pointer"
+              className="header-ink md:hidden p-2 text-(--pal-title) filter-[drop-shadow(1px_2px_2px_rgba(0,0,0,0.8))] cursor-pointer"
             >
               <MenuIcon open={menuOpen} />
             </motion.button>
 
-            <ThemeToggle intro={navIntro(navItems("").length)} />
+            {/* not .header-ink: the outline swamps its thin rays, so by day
+                it's a plain icon in the palette's ink instead */}
+            <ThemeToggle intro={navIntro(navItems("").length)} className="day:text-(--pal-ink)" />
           </div>
         </div>
 

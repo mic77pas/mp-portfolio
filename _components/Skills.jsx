@@ -99,7 +99,7 @@ export default function Skills() {
         />
       </div>
       {/* <div
-        className="flex flex-col w-full mb-6 p-3 rounded-b-2xl border border-[#384438] bg-[#131813]/75 py-5"
+        className="flex flex-col w-full mb-6 p-3 rounded-b-2xl border border-[#384438] bg-[#131813]/75 day:border-(--pal-border) day:bg-(--pal-surface)/85 py-5"
         style={{ boxShadow: "0px 4px 8px rgba(0,0,0,0.5)" }}
       >
         <div className="flex flex-row flex-wrap justify-center gap-3">

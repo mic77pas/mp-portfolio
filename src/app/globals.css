@@ -157,6 +157,7 @@
   --pal-button-hover: #3a6a32;
   --pal-close: #dbe5d3;
   --pal-close-icon: #24391f;
+  --pal-ink: #1f3a1b;
 }
 
 /* clip rather than hidden: hidden turns body into a scroll container, which
@@ -294,6 +295,13 @@ html {
   inherits: true;
   initial-value: 0deg;
 }
+/* light mode's "ink": the dark outline / hard-drop colour of each palette
+   (the sage page's deep green, or the pastel sections' navy, plum, brown) */
+@property --pal-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #1f3a1b;
+}
 
 /* on body, not html: Lenis's autoToggle puts its own transition on html */
 body {
@@ -301,7 +309,7 @@ body {
     --pal-bg, --pal-surface, --pal-deep, --pal-border, --pal-accent,
     --pal-heading, --pal-text, --pal-title, --pal-link, --pal-muted,
     --pal-plaque, --pal-header, --pal-button, --pal-button-hover, --pal-close,
-    --pal-close-icon, --pal-hue, --ui-card, --ui-card-hover, --ui-panel,
+    --pal-close-icon, --pal-hue, --pal-ink, --ui-card, --ui-card-hover, --ui-panel,
     --ui-inset, --ui-inset-hover, --ui-hover, --ui-border, --ui-track,
     --ui-accent, --ui-text, --ui-muted, --ui-strong, --ui-link, --ui-shadow;
   transition-duration: 0.7s;
@@ -371,6 +379,71 @@ body {
   --pal-hue: -95deg;
 }
 
+/* Light mode versions of the three palettes: pastel, built like sage paper
+   (pale page and cards, deep ink-coloured type, mid-tone pastel borders,
+   plaques and buttons). Two forms: on <html> (the /portfolio sections), and
+   on an element inside a light page (the home page's project cards). */
+:root[data-theme="light"][data-palette="software"],
+:root[data-theme="light"] [data-palette="software"] {
+  --pal-bg: #e9eff6;
+  --pal-surface: #f8fafc;
+  --pal-deep: #dce5ef;
+  --pal-border: #6f87a3;
+  --pal-accent: #8aa3c0;
+  --pal-heading: #26405f;
+  --pal-text: #34485f;
+  --pal-title: #26405f;
+  --pal-link: #2f5687;
+  --pal-muted: #5e7086;
+  --pal-plaque: #a9bdd4;
+  --pal-header: #f8fafc;
+  --pal-button: #4b6e98;
+  --pal-button-hover: #35577f;
+  --pal-close: #d6e1ed;
+  --pal-close-icon: #26405f;
+  --pal-ink: #1b3150;
+}
+:root[data-theme="light"][data-palette="design"],
+:root[data-theme="light"] [data-palette="design"] {
+  --pal-bg: #f1ecf6;
+  --pal-surface: #fbf9fd;
+  --pal-deep: #e7dff0;
+  --pal-border: #8b76a5;
+  --pal-accent: #a690c0;
+  --pal-heading: #3f2c58;
+  --pal-text: #4b3c5f;
+  --pal-title: #3f2c58;
+  --pal-link: #5f3f88;
+  --pal-muted: #706384;
+  --pal-plaque: #c5b4da;
+  --pal-header: #fbf9fd;
+  --pal-button: #7657a1;
+  --pal-button-hover: #5c4085;
+  --pal-close: #e3d9ef;
+  --pal-close-icon: #3f2c58;
+  --pal-ink: #32214a;
+}
+:root[data-theme="light"][data-palette="model"],
+:root[data-theme="light"] [data-palette="model"] {
+  --pal-bg: #f7efe8;
+  --pal-surface: #fdfaf7;
+  --pal-deep: #f0e3d8;
+  --pal-border: #a9836d;
+  --pal-accent: #c59c83;
+  --pal-heading: #5a3524;
+  --pal-text: #5f4537;
+  --pal-title: #5a3524;
+  --pal-link: #8a4a2a;
+  --pal-muted: #806a5d;
+  --pal-plaque: #e2c3ae;
+  --pal-header: #fdfaf7;
+  --pal-button: #a8683f;
+  --pal-button-hover: #87502f;
+  --pal-close: #efe0d4;
+  --pal-close-icon: #5a3524;
+  --pal-ink: #47271a;
+}
+
 body {
   background-color: var(--pal-bg);
   color: var(--foreground);
@@ -404,17 +477,45 @@ body {
   @apply hover:text-[color-mix(in_oklab,var(--pal-title),white_30%)];
 }
 
-/* light mode: dark-green text on the pale header needs no shadow at all
-   (tried and dropped: a pale-sage 1px pixel step, 1px 1px 0 #cdd9c7, and
-   an engraved white highlight, 0 1px 0 rgba(255,255,255,.7)). Lightening
-   toward white on hover would wash the text out, so the links shift to a
-   mid sage instead. */
+/* Light mode header, on the sage page and the pastel /portfolio sections
+   alike: dark text on the pale header needs no shadow (tried and dropped: a
+   pale-sage 1px pixel step, 1px 1px 0 #cdd9c7, and an engraved white
+   highlight, 0 1px 0 rgba(255,255,255,.7)). Lightening toward white on hover
+   would wash the text out, so the links shift to the palette's mid tone
+   instead, and the outline is the palette's ink (deep green on the sage
+   page, navy / plum / brown on the portfolio sections). */
 :root[data-theme="light"] .nav-link {
   text-shadow: none;
 }
 :root[data-theme="light"] .nav-link:hover,
 :root[data-theme="light"] .nav-link-bright:hover {
-  color: #5f8f52;
+  color: var(--pal-button);
+}
+:root[data-theme="light"] .site-header {
+  border-color: var(--pal-ink);
+}
+/* ...and in the header itself, the hero's "ink on paper" look: near-white
+   lettering with a 1px pixel outline and a 2px drop in the palette's ink
+   (the hero name's 2px outline + 5px drop, scaled to the smaller type). The
+   links do it with text-shadow; the logo, theme toggle and menu button
+   (.header-ink) with stacked drop-shadow filters, the logo turned white by
+   overriding the title colour it draws in. Hover fills with the mid tone. */
+:root[data-theme="light"] .site-header .nav-link {
+  color: #f8faf5;
+  text-shadow:
+    1px 0 0 var(--pal-ink), -1px 0 0 var(--pal-ink), 0 1px 0 var(--pal-ink),
+    0 -1px 0 var(--pal-ink), 1px 1px 0 var(--pal-ink), -1px 1px 0 var(--pal-ink),
+    1px -1px 0 var(--pal-ink), -1px -1px 0 var(--pal-ink), 0 2px 0 var(--pal-ink);
+}
+:root[data-theme="light"] .site-header .nav-link:hover {
+  color: var(--pal-plaque);
+}
+:root[data-theme="light"] .site-header .header-ink {
+  --pal-title: #f8faf5;
+  color: #f8faf5;
+  filter: drop-shadow(1px 0 0 var(--pal-ink)) drop-shadow(-1px 0 0 var(--pal-ink))
+    drop-shadow(0 1px 0 var(--pal-ink)) drop-shadow(0 -1px 0 var(--pal-ink))
+    drop-shadow(0 2px 0 var(--pal-ink));
 }
 
 /* Portfolio card titles. The line box is trimmed to the letters (cap height

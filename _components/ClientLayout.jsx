@@ -26,10 +26,14 @@ export default function ClientLayout({ children }) {
     document.title = title;
   }, [title]);
 
-  // Redesigned pages sit on the plain dark page background and lay out their
-  // own spacing (the home hero and the posts climbing wall run edge-to-edge
-  // underneath the fixed header)
-  if (isHome || pathname === "/portfolio" || pathname.startsWith("/posts")) {
+  // Redesigned pages sit on the plain page background and lay out their own
+  // spacing (the home hero and the posts climbing wall run edge-to-edge
+  // underneath the fixed header; the /work role pages set their own width)
+  if (
+    isHome ||
+    pathname === "/portfolio" ||
+    ["/posts", "/work/"].some((p) => pathname.startsWith(p))
+  ) {
     return (
       <main className="w-full flex-1 flex flex-col items-center">
         {children}

@@ -1,10 +1,11 @@
 "use client";
 
+import { useLayoutEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { scrollToY } from "../src/lib/lenis";
 
-export function scrollToAbout() {
+export function scrollToAbout({ instant = false } = {}) {
   const about = document.getElementById("about");
   if (!about) return;
 
@@ -12,7 +13,7 @@ export function scrollToAbout() {
   // the hero by `rise` pixels (see HeroStage), leaving the hero as a banner
   const stage = about.closest("[data-stage]");
   if (stage?.dataset.rise) {
-    scrollToY(Number(stage.dataset.rise));
+    scrollToY(Number(stage.dataset.rise), { instant });
     return;
   }
 
@@ -43,22 +44,50 @@ export function scrollToAbout() {
   scrollToY(spacer.offsetHeight + offset - margin);
 }
 
-// Links to the About section on the home page. Next's router doesn't
-// reliably scroll to a hash (and ignores a hash that's already in the URL),
-// so on the home page we scroll ourselves; elsewhere we navigate to /#about
-// and ProfileCard scrolls into view on mount (then drops the hash, so a
-// refresh always starts back at the top).
-export default function AboutLink({ children, ...props }) {
+// Scroll to a home-page section by id. About has its own resting position
+// (the banner layout, above); any other section lands just under the fixed
+// header (its scroll-margin-top). `instant` jumps rather than glides.
+export function scrollToSection(id, { instant = false } = {}) {
+  if (id === "about") return scrollToAbout({ instant });
+  const el = document.getElementById(id);
+  if (!el) return;
+  const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+  scrollToY(el.getBoundingClientRect().top + window.scrollY - margin, { instant });
+}
+
+// Arriving on the home page with /#<id> (e.g. a role page's "All
+// experience"): jump straight to the section rather than gliding down from
+// the top. It jumps before first paint (layout effect, so the top of the
+// page never flashes), then once more after the hero stage has measured
+// itself, since that can shift the section a little; then the hash is
+// dropped so a refresh starts back at the top. Call from the section.
+export function useArriveAt(id) {
+  useLayoutEffect(() => {
+    if (window.location.hash !== `#${id}`) return;
+    scrollToSection(id, { instant: true });
+    const t = setTimeout(() => {
+      scrollToSection(id, { instant: true });
+      history.replaceState(history.state, "", "/");
+    }, 150);
+    return () => clearTimeout(t);
+  }, [id]);
+}
+
+// Links to a section of the home page. Next's router doesn't reliably scroll
+// to a hash (and ignores a hash that's already in the URL), so on the home
+// page we scroll ourselves; elsewhere we navigate to /#<id> and the section
+// scrolls itself into view on arrival (useArriveAt).
+export function SectionLink({ id, children, ...props }) {
   const pathname = usePathname();
 
   return (
     <Link
-      href="/#about"
+      href={`/#${id}`}
       scroll={false}
       onClick={(e) => {
         if (pathname === "/") {
           e.preventDefault();
-          scrollToAbout();
+          scrollToSection(id);
         }
       }}
       {...props}
@@ -66,4 +95,8 @@ export default function AboutLink({ children, ...props }) {
       {children}
     </Link>
   );
+}
+
+export default function AboutLink(props) {
+  return <SectionLink id="about" {...props} />;
 }

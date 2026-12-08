@@ -10,7 +10,7 @@ import PhonePhoto from "./PhonePhoto";
 import PostsPreviewCard from "./PostsPreviewCard";
 import Reveal from "../Reveal";
 import CountUp from "../CountUp";
-import { scrollToAbout } from "../AboutLink";
+import { useArriveAt } from "../AboutLink";
 import { profile } from "../../data/profile";
 
 const STAT_ICONS = {
@@ -369,15 +369,8 @@ export default function ProfileCard() {
   const sectionRef = useRef(null);
   const cleared = useArrived(sectionRef);
 
-  // arriving via /#about from another page: scroll once the page has laid out
-  useEffect(() => {
-    if (window.location.hash !== "#about") return;
-    const id = setTimeout(() => {
-      scrollToAbout();
-      history.replaceState(history.state, "", "/");
-    }, 100);
-    return () => clearTimeout(id);
-  }, []);
+  // arriving via /#about from another page: jump straight to the About row
+  useArriveAt("about");
 
   useEffect(() => {
     const update = () => setStats(computeStats(new Date()));

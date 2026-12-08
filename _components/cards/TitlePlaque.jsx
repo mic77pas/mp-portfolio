@@ -14,6 +14,7 @@ export default function TitlePlaque({ children }) {
         transition-all duration-300 ease-out
         group-hover:scale-105
         filter drop-shadow-[0px_3px_0px_rgb(21,24,20)] @min-[280px]:drop-shadow-[0px_4px_0px_rgb(21,24,20)]
+        day:drop-shadow-[0px_3px_0px_var(--pal-ink)] day:@min-[280px]:drop-shadow-[0px_4px_0px_var(--pal-ink)]
         group-hover:brightness-110
       "
     >

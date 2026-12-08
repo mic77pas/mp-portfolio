@@ -2,9 +2,16 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { workExperience, education } from "../../data/profile";
+import { workExperience as rolePages } from "../../data/work";
 import Reveal from "../Reveal";
 import ScrambleText from "../../src/components/ScrambleText";
+import { useArriveAt } from "../AboutLink";
+
+// the /work/<slug> case study for a role, if it has one (matched by company)
+const pageFor = (company) => rolePages.find((r) => r.company === company);
 
 const tabs = [
   { id: "work", label: "Work", items: workExperience },
@@ -12,29 +19,60 @@ const tabs = [
 ];
 
 // logo (opens the org's site) | title + org | date, with the work summary or
-// the course names underneath
+// the course names underneath. A role with a case-study page is one big
+// link: the title's ::after stretches over the whole row (the logo sits
+// above it, still its own link), and a faint arrow slides in beside the
+// title on hover or keyboard focus.
 function Entry({ entry }) {
-  const { title, company, date, logo, href, summary, courses = [] } = entry;
+  const { title, company, date, logo, logoZoom, href, summary, courses = [] } = entry;
+  const role = pageFor(company);
+  const Name = role ? Link : "span";
 
   return (
-    <div className="w-full">
+    <div className="group relative w-full">
       <div className="flex items-center gap-[10px] w-full">
         <a
           href={href}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={`${company} website`}
-          className="relative size-[44px] shrink-0 overflow-hidden rounded-full transition-transform duration-200 hover:scale-110"
+          // the same 1.5px outline ring on every logo (near-black at night,
+          // the deep green by day); logos with their own ring baked in are
+          // zoomed so it sits just outside the circle (logoZoom, profile.js)
+          className="relative z-10 size-[44px] shrink-0 overflow-hidden rounded-full border-[1.5px] border-[#141414] day:border-[#1f3a1b] bg-white transition-transform duration-200 hover:scale-110"
         >
-          <Image src={logo} alt="" fill sizes="44px" className="object-cover" />
+          <Image
+            src={logo}
+            alt=""
+            fill
+            sizes="44px"
+            className="object-cover"
+            style={logoZoom ? { transform: `scale(${logoZoom})` } : undefined}
+          />
         </a>
 
         <div className="flex flex-1 min-w-0 flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
           {/* phones wrap long titles rather than cutting them off */}
-          <span className="flex flex-col gap-[3px] font-minecraft text-[15px] leading-tight sm:leading-none text-(--ui-strong) min-w-0 max-w-full">
-            <span className="font-bold [overflow-wrap:anywhere] sm:truncate">{title}</span>
+          <Name
+            {...(role ? { href: `/work/${role.slug}` } : {})}
+            className={`flex flex-col gap-[3px] font-minecraft text-[15px] leading-tight sm:leading-none text-(--ui-strong) min-w-0 max-w-full ${
+              role
+                ? "outline-none after:absolute after:-inset-1.5 after:rounded-[8px] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-(--ui-accent)"
+                : ""
+            }`}
+          >
+            <span className="flex items-center gap-1.5 min-w-0 max-w-full">
+              <span className="font-bold [overflow-wrap:anywhere] sm:truncate">{title}</span>
+              {role && (
+                <ArrowRight
+                  size={14}
+                  aria-hidden
+                  className="shrink-0 opacity-0 -translate-x-1 transition duration-200 group-hover:opacity-60 group-hover:translate-x-0 group-focus-within:opacity-60 group-focus-within:translate-x-0 motion-reduce:transition-none"
+                />
+              )}
+            </span>
             <span className="[overflow-wrap:anywhere] sm:truncate">{company}</span>
-          </span>
+          </Name>
 
           <span className="font-minecraft font-bold text-[12px] md:text-[14px] leading-none text-(--ui-strong) whitespace-nowrap">
             {date}
@@ -69,8 +107,12 @@ export default function Experience() {
   const [tab, setTab] = useState("work");
   const active = tabs.find((t) => t.id === tab);
 
+  // arriving from a role page's "All experience" (/#experience)
+  useArriveAt("experience");
+
   return (
-    <section className="flex flex-col gap-5 w-full">
+    // id: the role pages' "All experience" link comes back to /#experience
+    <section id="experience" className="flex flex-col gap-5 w-full scroll-mt-28">
       <ScrambleText
         as="h2"
         text="Experience"

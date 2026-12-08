@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
   motion,
   motionValue,
   useMotionValue,
-  useMotionValueEvent,
   useTransform,
 } from "motion/react";
 import { Caveat_Brush } from "next/font/google";
@@ -137,10 +136,12 @@ export default function Hero({ progress = still, rise = null }) {
   );
   const arrowOpacity = useTransform(progress, [0, 0.12], [1, 0]);
 
-  // the name's "pass-itch-nick" hover note only works at the top, before
-  // the page content starts rising
-  const [atTop, setAtTop] = useState(true);
-  useMotionValueEvent(progress, "change", (p) => setAtTop(p < 0.02));
+  // the name's "pass-itch-nick" hover note only works at the top, before the
+  // page content starts rising. Driven straight from the scroll value into
+  // CSS variables (not React state: that would update this component while
+  // HeroStage renders, e.g. when arriving at /#experience jumps the scroll)
+  const namePointer = useTransform(progress, (p) => (p < 0.02 ? "auto" : "none"));
+  const nameCursor = useTransform(progress, (p) => (p < 0.02 ? "pointer" : "default"));
 
   return (
     <section
@@ -174,8 +175,9 @@ export default function Hero({ progress = still, rise = null }) {
           <motion.div
             ref={nameRef}
             data-hero-name
-            style={{ y: nameY }}
-            className={`relative inline-block group pointer-events-none ${atTop ? "cursor-pointer md:pointer-events-auto" : ""}`}
+            style={{ y: nameY, "--name-pe": namePointer, "--name-cursor": nameCursor }}
+            // phones: never hoverable; md up: only while at the top
+            className="relative inline-block group pointer-events-none md:[pointer-events:var(--name-pe)] [cursor:var(--name-cursor)]"
           >
             <SplitText
               text="Michael Pasyechnyk"

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import SkillBadge from "../SkillBadge";
+import SkillBadge, { isWhiteish } from "../SkillBadge";
 import TitlePlaque from "./TitlePlaque";
 import { skillIcons } from "../../data/skillIcons";
 
@@ -69,11 +69,18 @@ function SkillChip({ name }) {
   return (
     <li
       title={name}
-      className="inline-flex items-center justify-center size-7 rounded-md border border-[#636363] bg-[#2b2c2b] text-white text-[9px]"
+      // dark at night; by day a light chip in the current palette (as
+      // SkillBadge), a white brand icon taking the text colour
+      className="inline-flex items-center justify-center size-7 rounded-md border border-[#636363] bg-[#2b2c2b] text-white text-[9px] day:border-(--pal-border) day:bg-(--pal-surface) day:text-(--pal-heading)"
     >
       {Icon ? (
         <>
-          <Icon size={15} color={skill.color} aria-hidden />
+          <Icon
+            size={15}
+            color={skill.color}
+            aria-hidden
+            className={isWhiteish(skill.color) ? "day:text-(--pal-heading)!" : undefined}
+          />
           <span className="sr-only">{name}</span>
         </>
       ) : (

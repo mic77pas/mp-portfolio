@@ -66,13 +66,16 @@ export const heroIcons = [
 ];
 
 // `href` is the company site (opened from the logo); `summary` is the one-line
-// statement shown under each row
+// statement shown under each row. Every logo gets the same outline ring in
+// Experience.jsx; `logoZoom` scales a logo whose image has its own ring
+// baked in just enough to push that ring out of view.
 export const workExperience = [
   {
     title: "Forward Deployed Engineer",
     company: "Avante IO",
     date: "Aug 2026 - Dec 2026",
     logo: "/logos/experience/avante.png",
+    logoZoom: 1.08, // thin black ring, ~3% of its width
     href: "https://www.avante.io/",
     summary:
       "Designing client workflow architectures and building full-stack React, TypeScript & Django prototypes and agentic automations, iterating with founders and clients.",
@@ -82,6 +85,7 @@ export const workExperience = [
     company: "ParkUsher",
     date: "Jan 2026 - Apr 2026",
     logo: "/logos/experience/parkusher.png",
+    logoZoom: 1.16, // thick black ring, ~6% of its width
     href: "https://www.parkusher.app/",
     summary:
       "Shipped React Native + TypeScript features and Node.js/Fastify APIs for 10k+ users, improving task completion by 18% and cutting load times by 30%.",
