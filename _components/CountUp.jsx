@@ -10,17 +10,22 @@ import { animate, useReducedMotion } from "motion/react";
 // underneath the hero until the hero lifts away, and an IntersectionObserver
 // would count it as on screen the whole time it's covered. So this checks
 // against the hero's bottom edge as the page scrolls.
-export default function CountUp({ value, delay = 0, duration = 1.2 }) {
+//
+// Pass `start` to drive it from outside instead (it counts once `start` turns
+// true), e.g. to wait for the whole home About row to be uncovered.
+export default function CountUp({ value, delay = 0, duration = 1.2, start }) {
   const ref = useRef(null);
   const still = useReducedMotion();
   const text = value == null ? "" : String(value);
   const target = Number(text);
   const ready = text !== "" && Number.isFinite(target);
   const [shown, setShown] = useState(0);
-  const [seen, setSeen] = useState(false);
+  const [seenSelf, setSeen] = useState(false);
+  const controlled = start !== undefined;
+  const seen = controlled ? start : seenSelf;
 
   useEffect(() => {
-    if (seen) return;
+    if (controlled || seen) return;
     let frame = 0;
     const check = () => {
       frame = 0;
@@ -43,7 +48,7 @@ export default function CountUp({ value, delay = 0, duration = 1.2 }) {
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
     };
-  }, [seen]);
+  }, [controlled, seen]);
 
   useEffect(() => {
     if (!seen || !ready) return;

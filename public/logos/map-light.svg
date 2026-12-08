@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <!-- Location coin, light mode: sage-paper face, deep-green rings and pin
+       (the page's card and outline colours). Redrawn from map.png. -->
+  <!-- outer rim (out to the very edge, so no background shows between the
+       coin and its round shadow), pale sage band, thick inner ring, face -->
+  <circle cx="200" cy="200" r="200" fill="#1f3a1b"/>
+  <circle cx="200" cy="200" r="189" fill="#dbe5d3"/>
+  <circle cx="200" cy="200" r="178" fill="#1f3a1b"/>
+  <circle cx="200" cy="200" r="163" fill="#f4f7f1"/>
+  <!-- the pin: a circle drawn to a point, with a hole -->
+  <path d="M200 305 L136 220 A80 80 0 1 1 264 220 Z" fill="#3b5634" stroke="#1f3a1b" stroke-width="8" stroke-linejoin="round"/>
+  <circle cx="200" cy="172" r="30" fill="#f4f7f1" stroke="#1f3a1b" stroke-width="8"/>
+</svg>

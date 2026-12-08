@@ -6,6 +6,14 @@
 
 export const LOGO_DRAW = { delay: 0.2, duration: 1.5 };
 
+// the bar itself slides down from above the screen first, landing just as
+// the nav links start dropping in
+export const barIntro = {
+  initial: { y: "-110%" },
+  animate: { y: 0 },
+  transition: { duration: 0.6, ease: [0.22, 1, 0.36, 1] },
+};
+
 // props for the i-th nav item; `from` is the side it slides in from
 export const navIntro = (i, from = -14) => ({
   initial: { opacity: 0, y: from },

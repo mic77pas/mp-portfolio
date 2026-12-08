@@ -338,11 +338,11 @@ export default function ProjectsPreview() {
         <ScrambleText
           as="h2"
           text="Projects"
-          className="text-[20px] text-[#c1dab6]"
+          className="text-[20px] text-(--ui-accent)"
         />
         <Link
           href="/portfolio"
-          className="text-[14px] text-white transition-colors duration-200 hover:text-[#c1dab6]"
+          className="text-[14px] text-(--ui-strong) transition-colors duration-200 hover:text-(--ui-accent) day:hover:text-[#5f8f52]"
         >
           View All
         </Link>

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">
+  <!-- Avante coin, light mode: sage-paper face, deep-green lines (the page's
+       card and outline colours). Redrawn from gAvante.png. -->
+  <circle cx="200" cy="200" r="195" fill="#f4f7f1" stroke="#1f3a1b" stroke-width="10"/>
+  <g stroke="#1f3a1b" stroke-width="11" stroke-linecap="butt" fill="none">
+    <line x1="191" y1="6" x2="102" y2="360"/>
+    <line x1="207" y1="6" x2="297" y2="358"/>
+  </g>
+</svg>

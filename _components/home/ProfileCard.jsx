@@ -1,13 +1,13 @@
 "use client";
 
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "motion/react";
-import { ArrowRight } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { LuBookOpen, LuSwords } from "react-icons/lu";
 import { FaRegStar, FaShieldAlt } from "react-icons/fa";
 import PhonePhoto from "./PhonePhoto";
+import PostsPreviewCard from "./PostsPreviewCard";
 import Reveal from "../Reveal";
 import CountUp from "../CountUp";
 import { scrollToAbout } from "../AboutLink";
@@ -88,20 +88,90 @@ const birthdayLabel = (() => {
   return `${month} ${d}${suffix}`;
 })();
 
-function Bar({ value }) {
+// True once `ref` has arrived on screen: fully in view, or (when it's taller
+// than the space below the banner) well up the screen; stays true after
+// that. On the home page this is when the content has finished sliding up
+// over the hero (see HeroStage).
+function useArrived(ref) {
+  const [cleared, setCleared] = useState(false);
+  useEffect(() => {
+    if (cleared) return;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      const el = ref.current;
+      if (!el) return;
+      const { top, bottom } = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      if (top >= 0 && (bottom <= vh + 2 || top <= vh * 0.4)) setCleared(true);
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+    };
+  }, [ref, cleared]);
+  return cleared;
+}
+
+// A stat bar that stays empty until `start`, then fills with a springy
+// overshoot and a single shine sweeping across it
+function Bar({ value, start = true, delay = 0 }) {
+  const still = useReducedMotion();
+  const pct = `${Math.round((value ?? 0) * 100)}%`;
+  const go = start && value != null;
   return (
-    <div className="h-[14px] w-full rounded-[18px] bg-[#303830] overflow-hidden">
+    <div className="h-[14px] w-full rounded-[18px] bg-(--ui-track) overflow-hidden">
       <motion.div
-        className="h-full rounded-[18px] bg-[#a2be9c]"
+        className="relative h-full overflow-hidden rounded-[18px] bg-(--ui-border)"
         initial={{ width: 0 }}
-        animate={{ width: `${Math.round((value ?? 0) * 100)}%` }}
-        transition={{ duration: 1.2, ease: "easeOut", delay: 0.2 }}
-      />
+        animate={{ width: go ? pct : 0 }}
+        transition={
+          still
+            ? { duration: 0 }
+            : { type: "spring", stiffness: 60, damping: 11, mass: 1, delay }
+        }
+      >
+        <motion.span
+          aria-hidden
+          className="absolute inset-y-0 left-0 w-1/2 bg-linear-to-r from-transparent via-white/45 to-transparent"
+          initial={{ x: "-120%" }}
+          animate={go && !still ? { x: "320%" } : { x: "-120%" }}
+          transition={{ duration: 0.9, ease: "easeInOut", delay: delay + 0.7 }}
+        />
+      </motion.div>
     </div>
   );
 }
 
-const panel = "border-2 border-[#a2be9c] rounded-[12px] shadow-[0px_4px_0px_rgba(0,0,0,0.45)]";
+// a stat pill's entrance: drops in and pops to size, one after another
+const pillIn = (start, i) => ({
+  initial: { opacity: 0, y: 10, scale: 0.85 },
+  animate: start
+    ? { opacity: 1, y: 0, scale: 1 }
+    : { opacity: 0, y: 10, scale: 0.85 },
+  transition: {
+    type: "spring",
+    stiffness: 320,
+    damping: 18,
+    delay: 0.35 + i * 0.1,
+  },
+});
+
+// the level number lands with a little bounce once it's counted up
+const levelPop = (start) => ({
+  initial: { scale: 1 },
+  animate: start ? { scale: [1, 1.3, 1] } : { scale: 1 },
+  transition: { duration: 0.5, ease: "easeOut", times: [0, 0.45, 1], delay: 1.1 },
+});
+
+const panel = "border-2 border-(--ui-border) rounded-[12px] shadow-[0px_4px_0px_var(--ui-shadow)]";
 
 // Renders [label](url) markers in bio text as links
 function BioText({ text }) {
@@ -114,7 +184,7 @@ function BioText({ text }) {
         href={m[2]}
         target="_blank"
         rel="noopener noreferrer"
-        className="text-[#e6f2e1] transition-colors hover:text-white"
+        className="text-(--ui-link) transition-colors hover:text-(--ui-strong)"
       >
         {m[1]}
       </a>
@@ -138,14 +208,14 @@ function StatusPill({ stats, compact = false }) {
           : "h-[42px] rounded-[12px] gap-[10px] px-[12px] self-start w-full",
         offline
           ? "border-[#d65c5c] bg-[#1c1212] cursor-help"
-          : "border-[#a2be9c] bg-[#1a1e1a]",
+          : "border-(--ui-border) bg-(--ui-card)",
       ].join(" ")}
     >
       <span
         className={`relative flex shrink-0 ${compact ? "size-[9px]" : "size-[14px]"}`}
       >
         {stats?.online && (
-          <span className="absolute inset-0 rounded-full bg-[#a2be9c]/70 animate-ping" />
+          <span className="absolute inset-0 rounded-full bg-(--ui-border)/70 animate-ping" />
         )}
         <span
           className={[
@@ -153,7 +223,7 @@ function StatusPill({ stats, compact = false }) {
             !stats
               ? "bg-[#5c645a]"
               : stats.online
-                ? "bg-[#c1dab6]"
+                ? "bg-(--ui-accent)"
                 : "bg-[#e06666]",
           ].join(" ")}
         />
@@ -162,7 +232,7 @@ function StatusPill({ stats, compact = false }) {
         className={[
           "font-minecraft font-bold leading-none transition-colors",
           compact ? "text-[12px]" : "text-[16px]",
-          offline ? "text-[#f0a3a3]" : "text-[#c1dab6]",
+          offline ? "text-[#f0a3a3]" : "text-(--ui-accent)",
         ].join(" ")}
       >
         {stats ? (stats.online ? "Online" : "Offline") : " "}
@@ -172,7 +242,7 @@ function StatusPill({ stats, compact = false }) {
         <span
           role="tooltip"
           className={[
-            "pointer-events-none absolute top-full z-30 mt-2 w-[220px] rounded-[10px] border-2 border-[#d65c5c] bg-[#1c1212] px-3 py-2 font-minecraft text-[12px] leading-snug text-[#f0c8c8] shadow-[0px_4px_0px_rgba(0,0,0,0.45)] opacity-0 -translate-y-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-focus:opacity-100 group-focus:translate-y-0",
+            "pointer-events-none absolute top-full z-30 mt-2 w-[220px] rounded-[10px] border-2 border-[#d65c5c] bg-[#1c1212] px-3 py-2 font-minecraft text-[12px] leading-snug text-[#f0c8c8] shadow-[0px_4px_0px_var(--ui-shadow)] opacity-0 -translate-y-1 transition-all duration-200 group-hover:opacity-100 group-hover:translate-y-0 group-focus:opacity-100 group-focus:translate-y-0",
             // the compact pill sits at the right edge on mobile, so open leftwards
             compact ? "-right-[2px]" : "-left-[2px]",
           ].join(" ")}
@@ -188,18 +258,18 @@ function StatusPill({ stats, compact = false }) {
 // Mobile layout: an Instagram-style profile header. Round photo with the level
 // badge, D&D stats in place of posts/followers/following, then name, status,
 // HP/EXP, bio and action buttons.
-function MobileProfile({ stats }) {
+function MobileProfile({ stats, cleared }) {
   const button =
-    "flex h-9 items-center justify-center rounded-[8px] bg-[#262d26] font-minecraft font-bold text-[13px] leading-none text-[#c1dab6] transition-colors active:bg-[#33402f] hover:bg-[#33402f] hover:text-white";
+    "flex h-9 items-center justify-center rounded-[8px] bg-(--ui-panel) font-minecraft font-bold text-[13px] leading-none text-(--ui-accent) transition-colors active:bg-(--ui-hover) hover:bg-(--ui-hover) hover:text-(--ui-strong)";
 
   return (
     <Reveal
-      className={`${panel} md:hidden bg-[#1a1e1a] p-4 flex flex-col gap-4`}
+      className={`${panel} md:hidden bg-(--ui-card) p-4 flex flex-col gap-4`}
     >
       <div className="flex items-center gap-4">
         <div className="relative shrink-0">
-          <div className="rounded-full bg-linear-to-tr from-[#6a8366] via-[#a2be9c] to-[#dfe9d9] p-[3px]">
-            <div className="relative size-[88px] overflow-hidden rounded-full border-[3px] border-[#1a1e1a]">
+          <div className="rounded-full bg-linear-to-tr from-[#6a8366] via-(--ui-border) to-[#dfe9d9] p-[3px]">
+            <div className="relative size-[88px] overflow-hidden rounded-full border-[3px] border-(--ui-card)">
               <Image
                 src={profile.photo}
                 alt="Michael climbing at Niagara Glen"
@@ -209,8 +279,8 @@ function MobileProfile({ stats }) {
               />
             </div>
           </div>
-          <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[6px] border-2 border-[#a2be9c] bg-[#262d26] px-1.5 py-[3px] font-minecraft font-bold text-[11px] leading-none text-[#c7d8c0] [text-shadow:0px_1px_0px_rgba(0,0,0,0.5)]">
-            LVL <CountUp value={stats?.level} />
+          <span className="absolute -bottom-2 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[6px] border-2 border-(--ui-border) bg-(--ui-panel) px-1.5 py-[3px] font-minecraft font-bold text-[11px] leading-none text-(--ui-text) [text-shadow:0px_1px_0px_var(--ui-shadow)] day:[text-shadow:none]">
+            LVL <CountUp value={stats?.level} start={cleared} />
           </span>
         </div>
 
@@ -218,17 +288,21 @@ function MobileProfile({ stats }) {
           {profile.stats.map(({ key, value }, i) => {
             const Icon = STAT_ICONS[key];
             return (
-              <div key={key} className="flex flex-col items-center gap-1">
-                <span className="font-minecraft font-bold text-[18px] leading-none text-white">
-                  <CountUp value={value} delay={0.15 + i * 0.1} />
+              <motion.div
+                key={key}
+                {...pillIn(cleared, i)}
+                className="flex flex-col items-center gap-1"
+              >
+                <span className="font-minecraft font-bold text-[18px] leading-none text-(--ui-strong)">
+                  <CountUp value={value} delay={0.35 + i * 0.1} start={cleared} />
                 </span>
-                <span className="flex items-center gap-1 text-[#a6b2a3]">
+                <span className="flex items-center gap-1 text-(--ui-muted)">
                   {Icon && <Icon size={11} className="shrink-0" />}
                   <span className="font-minecraft font-bold text-[11px] leading-none">
                     {key}
                   </span>
                 </span>
-              </div>
+              </motion.div>
             );
           })}
         </div>
@@ -236,10 +310,10 @@ function MobileProfile({ stats }) {
 
       <div className="flex items-start justify-between gap-3">
         <div className="flex flex-col gap-1 min-w-0">
-          <span className="font-minecraft font-bold text-[16px] leading-tight text-white">
+          <span className="font-minecraft font-bold text-[16px] leading-tight text-(--ui-strong)">
             Michael Pasyechnyk
           </span>
-          <span className="font-minecraft text-[12px] leading-tight text-[#93a093]">
+          <span className="font-minecraft text-[12px] leading-tight text-(--ui-muted)">
             @{profile.handle} · {profile.tagline}
           </span>
         </div>
@@ -248,25 +322,25 @@ function MobileProfile({ stats }) {
 
       <div className="grid grid-cols-2 gap-3">
         <div className="flex flex-col gap-1.5">
-          <span className="font-minecraft font-bold text-[11px] text-white">
+          <span className="font-minecraft font-bold text-[11px] text-(--ui-strong)">
             HP
           </span>
-          <Bar value={stats?.hp} />
+          <Bar value={stats?.hp} start={cleared} />
         </div>
         <div className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between gap-2">
-            <span className="font-minecraft font-bold text-[11px] text-white">
+            <span className="font-minecraft font-bold text-[11px] text-(--ui-strong)">
               EXP
             </span>
-            <span className="font-minecraft text-[9px] text-[#b1b1b1] truncate">
+            <span className="font-minecraft text-[9px] text-(--ui-muted) truncate">
               Lvl. up on {birthdayLabel}!
             </span>
           </div>
-          <Bar value={stats?.exp} />
+          <Bar value={stats?.exp} start={cleared} delay={0.15} />
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 font-minecraft text-[14px] leading-snug text-[#c7dac3]">
+      <div className="flex flex-col gap-3 font-minecraft text-[14px] leading-snug text-(--ui-text)">
         {profile.bio.map((p) => (
           <p key={p}>
             <BioText text={p} />
@@ -291,6 +365,10 @@ export default function ProfileCard() {
   // mismatches between server and visitor clocks.
   const [stats, setStats] = useState(null);
 
+  // the bars and numbers hold until this row has slid up into place
+  const sectionRef = useRef(null);
+  const cleared = useArrived(sectionRef);
+
   // arriving via /#about from another page: scroll once the page has laid out
   useEffect(() => {
     if (window.location.hash !== "#about") return;
@@ -310,8 +388,9 @@ export default function ProfileCard() {
 
   return (
     <section
+      ref={sectionRef}
       id="about"
-      className="grid grid-cols-1 md:grid-cols-[255px_1fr] gap-[14px] md:gap-x-[18px] w-full scroll-mt-28"
+      className="grid grid-cols-1 md:grid-cols-[var(--phone-w)_1fr] xl:grid-cols-[var(--phone-w)_1fr_290px] gap-[14px] md:gap-x-[18px] w-full scroll-mt-28"
     >
       {/* phone mockup + stat panels on wider screens; social-profile layout
           on mobile */}
@@ -321,9 +400,11 @@ export default function ProfileCard() {
         caption={profile.photoCaption}
         timezone={profile.timezone}
         imageClassName="object-cover scale-[1.6] origin-[43%_54%]"
-        className="hidden md:block md:min-h-[407px] cursor-pointer outline-none"
+        // a fixed phone shape (255 x 472); the panels beside it stretch to
+        // its height rather than the phone stretching to theirs
+        className="hidden md:block md:aspect-[255/472] cursor-pointer outline-none"
       />
-      <MobileProfile stats={stats} />
+      <MobileProfile stats={stats} cleared={cleared} />
 
       <div className="hidden md:grid grid-rows-[auto_1fr] gap-[14px] min-w-0">
         <Reveal
@@ -334,37 +415,40 @@ export default function ProfileCard() {
             <StatusPill stats={stats} />
 
             <div
-              className={`${panel} bg-[#262d26] min-h-[84px] sm:flex-1 flex flex-col items-center justify-center font-minecraft font-bold text-[#c7d8c0] [text-shadow:0px_2px_0px_rgba(0,0,0,0.5)]`}
+              className={`${panel} bg-(--ui-panel) min-h-[84px] sm:flex-1 flex flex-col items-center justify-center font-minecraft font-bold text-(--ui-text) [text-shadow:0px_2px_0px_var(--ui-shadow)] day:[text-shadow:none]`}
             >
               <span className="text-[16px] leading-none tracking-[2.6px] pl-[2.6px]">
                 LEVEL
               </span>
-              <span className="text-[32px] leading-none mt-2">
-                <CountUp value={stats?.level} duration={1.4} />
-              </span>
+              <motion.span
+                {...levelPop(cleared)}
+                className="inline-block text-[32px] leading-none mt-2"
+              >
+                <CountUp value={stats?.level} duration={1.4} start={cleared} />
+              </motion.span>
             </div>
           </div>
 
           <div
-            className={`${panel} bg-[#1a1e1a] p-[14px] flex flex-col justify-between gap-3 min-w-0`}
+            className={`${panel} bg-(--ui-card) p-[14px] flex flex-col justify-between gap-3 min-w-0`}
           >
             <div className="grid grid-cols-2 gap-[18px]">
               <div className="flex flex-col gap-[10px]">
-                <span className="font-minecraft font-bold text-[14px] text-white">
+                <span className="font-minecraft font-bold text-[14px] text-(--ui-strong)">
                   HP
                 </span>
-                <Bar value={stats?.hp} />
+                <Bar value={stats?.hp} start={cleared} />
               </div>
               <div className="flex flex-col gap-[10px]">
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-minecraft font-bold text-[14px] text-white">
+                  <span className="font-minecraft font-bold text-[14px] text-(--ui-strong)">
                     EXP
                   </span>
-                  <span className="font-minecraft text-[10px] text-[#b1b1b1] truncate">
+                  <span className="font-minecraft text-[10px] text-(--ui-muted) truncate">
                     Lvl. up on {birthdayLabel}!
                   </span>
                 </div>
-                <Bar value={stats?.exp} />
+                <Bar value={stats?.exp} start={cleared} delay={0.15} />
               </div>
             </div>
 
@@ -372,20 +456,21 @@ export default function ProfileCard() {
               {profile.stats.map(({ key, value }, i) => {
                 const Icon = STAT_ICONS[key];
                 return (
+                  <motion.div key={key} {...pillIn(cleared, i)} className="min-w-0">
                   <div
-                    key={key}
-                    className="h-[36px] rounded-[6px] border border-[#c1dab6] bg-[#1a1c1a] flex items-center justify-between gap-2 px-3 min-w-0 transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#232823] hover:shadow-[0px_3px_0px_rgba(0,0,0,0.5)]"
+                    className="h-[36px] rounded-[6px] border border-(--ui-accent) bg-(--ui-inset) flex items-center justify-between gap-2 px-3 min-w-0 transition-all duration-200 hover:-translate-y-0.5 hover:bg-(--ui-inset-hover) hover:shadow-[0px_3px_0px_var(--ui-shadow)]"
                   >
-                    <span className="flex items-center gap-1.5 text-[#a6b2a3]">
+                    <span className="flex items-center gap-1.5 text-(--ui-muted)">
                       {Icon && <Icon size={15} className="shrink-0" />}
                       <span className="font-minecraft font-bold text-[14px] leading-none">
                         {key}
                       </span>
                     </span>
-                    <span className="font-minecraft font-bold text-[15px] leading-none text-[#c1dab6]">
-                      <CountUp value={value} delay={0.15 + i * 0.1} />
+                    <span className="font-minecraft font-bold text-[15px] leading-none text-(--ui-accent)">
+                      <CountUp value={value} delay={0.35 + i * 0.1} start={cleared} />
                     </span>
                   </div>
+                  </motion.div>
                 );
               })}
             </div>
@@ -394,25 +479,24 @@ export default function ProfileCard() {
 
         <Reveal
           delay={0.2}
-          className={`${panel} bg-[#1a1e1a] px-3 py-3 font-minecraft text-[16px] md:text-[18px] text-[#c7dac3] flex flex-col gap-[1.2em]`}
+          className={`${panel} bg-(--ui-card) px-3 py-3 font-minecraft text-(length:--bio-size) text-(--ui-text) flex flex-col gap-[1.2em]`}
         >
           {profile.bio.map((p) => (
             <p key={p}>
               <BioText text={p} />
             </p>
           ))}
-          <Link
-            href="/posts"
-            className="group mt-auto self-end flex h-9 items-center gap-2 rounded-[8px] border-2 border-[#a2be9c] bg-[#262d26] px-3 text-[14px] leading-none text-[#c1dab6] transition-colors hover:bg-[#33402f] hover:text-white"
-          >
-            See more
-            <ArrowRight
-              size={16}
-              className="transition-transform duration-200 group-hover:translate-x-0.5"
-            />
-          </Link>
         </Reveal>
       </div>
+
+      {/* posts preview + contact: a third column on wide screens, a row
+          under the phone and stats below that */}
+      <Reveal
+        delay={0.3}
+        className="hidden md:grid md:col-span-2 md:grid-cols-2 xl:col-span-1 xl:grid-cols-1 xl:grid-rows-[1fr_auto] gap-[14px] min-w-0"
+      >
+        <PostsPreviewCard />
+      </Reveal>
     </section>
   );
 }

@@ -56,7 +56,25 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${montserrat.variable} ${minecraft.variable}`}>
+    // dark ("forest night") is the default; the inline script switches to
+    // light before React hydrates if that was the visitor's choice, hence
+    // suppressHydrationWarning on <html>
+    <html
+      lang="en"
+      className={`${montserrat.variable} ${minecraft.variable}`}
+      data-theme="dark"
+      data-night-ready=""
+      suppressHydrationWarning
+    >
+      <head>
+        {/* apply the saved light/dark choice before first paint (see
+            _components/ThemeToggle.jsx) */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.getItem("theme")==="light"){var r=document.documentElement;r.dataset.theme="light";r.dataset.dayReady=""}}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="relative min-h-screen flex flex-col items-center antialiased">
         <div className="relative w-full min-h-screen flex flex-col items-center">
           <div className="flex w-full justify-center">

@@ -12,8 +12,7 @@ import {
 // stepped ramps of pixel blocks rising out of both bottom corners. Each
 // corner has two walls, a darker one further back and a lighter ledge in
 // front, and they rise into place at different speeds as the page bottoms
-// out, so the floor reads as having depth. A shade also creeps in from the
-// screen edges over the last stretch of the page, like heading deeper in.
+// out, so the floor reads as having depth.
 
 // small seeded PRNG, so every visit (and the server render) builds the
 // same rocks
@@ -140,18 +139,5 @@ export default function CaveFloor() {
         </div>
       ))}
     </div>
-  );
-}
-
-// the screen edges darken over the last stretch of the page
-export function CaveShade() {
-  const { scrollYProgress } = useScroll();
-  const opacity = useTransform(scrollYProgress, [0.55, 1], [0, 1]);
-  return (
-    <motion.div
-      aria-hidden
-      style={{ opacity }}
-      className="pointer-events-none fixed inset-0 z-[5] bg-[radial-gradient(ellipse_at_50%_35%,transparent_55%,rgba(0,0,0,0.38)_100%)]"
-    />
   );
 }

@@ -37,10 +37,13 @@ export const profile = {
   ],
 };
 
+// `img` is the dark-mode (olive) coin, `lightImg` its sage version for light
+// mode, `hoverImg` the full-colour logo shown on hover in both
 export const heroIcons = [
   {
     href: "https://uwaterloo.ca/systems-design-engineering/",
     img: "/logos/greenwaterloo.png",
+    lightImg: "/logos/waterloo-paper.png",
     hoverImg: "/logos/uwaterloo.png",
     label: "Studying SYDE",
     imgClassName: "saturate-60",
@@ -48,6 +51,7 @@ export const heroIcons = [
   {
     href: "https://avante.io/",
     img: "/logos/experience/gAvante.png",
+    lightImg: "/logos/experience/avante-light.svg",
     hoverImg: "/logos/experience/avante.png",
     label: "Forward Deployed Engineer",
     imgClassName: "saturate-100 brightness-120",
@@ -55,6 +59,7 @@ export const heroIcons = [
   {
     href: "https://linkedin.com/in/michaelpasyechnyk",
     img: "/logos/map.png",
+    lightImg: "/logos/map-light.svg",
     hoverImg: "/logos/mapcolored.png",
     label: "US/Canada",
   },
